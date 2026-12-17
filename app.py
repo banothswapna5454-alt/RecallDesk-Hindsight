@@ -1,39 +1,137 @@
+
 import streamlit as st
+from hindsight_client import Hindsight
 
-st.set_page_config(page_title="RecallDesk - AI Support Agent", layout="wide")
-st.title("RecallDesk - AI Support Agent")
-st.write("AI Agent That Learns Using Hindsight Memory")
+st.set_page_config(
+    page_title="RecallDesk AI Sales Assistant",
+    layout="wide"
+)
 
-st.sidebar.header("1. Hindsight Connection")
-api_key = st.sidebar.text_input("Hindsight API Key", type="password", placeholder="hsk_...")
+BANK_ID = "recalldesk-sales"
 
-if st.sidebar.button("Connect and Prepare Memory"):
+st.title("RecallDesk - AI Personalized Sales Assistant")
+st.caption("An AI agent that learns using Hindsight Memory")
+
+st.sidebar.header("Hindsight Connection")
+
+api_key = st.sidebar.text_input(
+    "Hindsight API Key",
+    type="password"
+)
+
+if st.sidebar.button("Connect to Hindsight"):
     if not api_key:
-        st.sidebar.error("Please enter API Key")
+        st.sidebar.error("Enter your API key")
     else:
-        st.sidebar.success("Connected to Hindsight!")
-        st.session_state["connected"] = True
-        st.session_state["api_key"] = api_key
+        try:
+            client = Hindsight(
+                base_url="https://api.hindsight.ai",
+                api_key=api_key
+            )
+            client.create_bank(
+                bank_id=BANK_ID,
+                name="RecallDesk Sales Memory"
+            )
+            st.session_state["api_key"] = api_key
+            st.session_state["connected"] = True
+            st.sidebar.success("Hindsight connected and memory bank ready!")
+        except Exception as e:
+            st.sidebar.error(f"Connection or bank setup failed: {e}")
 
-st.header("Section 1: Tell Your Issue")
-user_issue = st.text_area("Describe your issue")
-if st.button("Save Issue to Memory"):
-    if user_issue:
-        st.success(f"Saved to Hindsight Memory: {user_issue}")
-        if "history" not in st.session_state:
-            st.session_state["history"] = []
-        st.session_state["history"].append(user_issue)
+def get_client():
+    return Hindsight(
+        base_url="https://api.hindsight.ai",
+        api_key=st.session_state["api_key"]
+    )
+
+if st.session_state.get("connected"):
+    st.success("Hindsight is connected!")
+else:
+    st.warning("Connect Hindsight using the sidebar first.")
+
+st.header("1. Customer Information")
+
+customer = st.text_input("Customer name", "Priya Sharma")
+issue = st.text_area(
+    "Customer needs and objections",
+    placeholder="Describe the customer's concerns..."
+)
+
+if st.button("Save Customer Memory"):
+    if not st.session_state.get("connected"):
+        st.error("Connect Hindsight first.")
+    elif not issue.strip():
+        st.warning("Enter customer information.")
     else:
-        st.warning("Please type your issue first")
+        try:
+            client = get_client()
+            client.retain(
+                bank_id=BANK_ID,
+                content=f"Sales prospect: {customer}. "
+                        f"Customer needs and objections: {issue}",
+                context="RecallDesk sales conversation"
+            )
+            st.success("Customer information saved in Hindsight!")
+        except Exception as e:
+            st.error(f"Memory save failed: {e}")
 
-st.header("Section 2: Ask RecallDesk")
-user_question = st.text_input("Ask about your previous issue")
-if st.button("Ask RecallDesk"):
-    if "history" in st.session_state and st.session_state["history"]:
-        last_issue = st.session_state["history"][-1]
-        st.info(f"RecallDesk: I checked Hindsight Memory. Your previous issue was: '{last_issue}'. I remember it.")
+st.divider()
+st.header("2. AI Personalized Sales Plan")
+
+question = st.text_area(
+    "What sales plan do you need?",
+    value="Create a personalized sales strategy, address objections, "
+          "suggest a product demo and recommend the next action."
+)
+
+if st.button("Generate Personalized AI Sales Plan"):
+    if not st.session_state.get("connected"):
+        st.error("Connect Hindsight first.")
+    elif not question.strip():
+        st.warning("Enter a question.")
     else:
-        st.info("RecallDesk: I do not have any specific information regarding a previous issue. Please tell me your issue in Section 1 first.")
+        try:
+            client = get_client()
+            response = client.reflect(
+                bank_id=BANK_ID,
+                query=(
+                    f"Customer: {customer}. "
+                    f"{question} "
+                    "Use relevant stored customer memories. "
+                    "Give a practical personalized sales plan. "
+                    "Do not invent customer facts."
+                )
+            )
+            st.subheader("Your AI Sales Plan")
+            st.write(response.text)
+        except Exception as e:
+            st.error(f"Sales plan generation failed: {e}")
 
-st.markdown("---")
-st.write("Team SYNC | Hack with Hyderabad 4.0 | Built with Hindsight by Vectorize")
+st.divider()
+st.header("3. Recall Previous Customer Memory")
+
+recall_question = st.text_input(
+    "Ask what RecallDesk remembers",
+    value="What objections and requirements did this customer mention?"
+)
+
+if st.button("Recall Customer Memory"):
+    if not st.session_state.get("connected"):
+        st.error("Connect Hindsight first.")
+    else:
+        try:
+            client = get_client()
+            result = client.recall(
+                bank_id=BANK_ID,
+                query=f"{customer}: {recall_question}"
+            )
+            st.subheader("Retrieved Hindsight Memories")
+            if result.results:
+                for memory in result.results:
+                    st.write(memory.text)
+            else:
+                st.info("No relevant memories found.")
+        except Exception as e:
+            st.error(f"Memory retrieval failed: {e}")
+
+st.caption("Team SYNC | Hack with Hyderabad 4.0 | Powered by Hindsight")
