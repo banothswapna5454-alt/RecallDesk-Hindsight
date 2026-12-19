@@ -135,3 +135,12 @@ if st.button("Recall Customer Memory"):
             st.error(f"Memory retrieval failed: {e}")
 
 st.caption("Team SYNC | Hack with Hyderabad 4.0 | Powered by Hindsight")
+st.divider()
+st.header("Personalized Chart - Priya Sharma")
+import pandas as pd
+data = pd.DataFrame({"Call":["1st","2nd","3rd","4th","5th"],"Memory Score":[10,30,55,75,95],"Trust Score":[20,35,50,70,90]})
+st.line_chart(data, x="Call", y=["Memory Score","Trust Score"])
+st.subheader("Price Comparison for Priya")
+price = pd.DataFrame({"Seller":["Our Old Price","XYZ Corp","Our New Offer"],"Price":[12000,10500,10200]})
+st.bar_chart(price, x="Seller", y="Price")
+st.success("5th Call: Hi Priya, XYZ gave 10500, I offer 10200 with 7-day delivery.")
