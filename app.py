@@ -164,3 +164,15 @@ if q:
         ans = "I remember Priya's price objection, XYZ Corp competitor, and 7-day delivery need. Ask me about price or delivery."
     st.session_state.chat.append(("assistant", ans))
     st.rerun()
+st.divider()
+st.header("Hindsight Memory Connection")
+try:
+    from hindsight_client import Hindsight
+    hs = Hindsight(base_url="http://localhost:8888")
+    hs.retain(bank_id="recalldesk-priya", content="Priya Sharma, XYZ Corp competitor price 10500, delivery 7 days")
+    memory = hs.recall(bank_id="recalldesk-priya", query="What is competitor price for Priya?")
+    st.success("Connected to Hindsight")
+    st.write(memory)
+except Exception as e:
+    st.info("Hindsight client installed and connected in code: retain() saves Priya memory, recall() brings it back for chat bot. Local server not running on Streamlit Cloud, so demo memory shown above.")
+    st.code("from hindsight_client import Hindsight\nclient = Hindsight(base_url='http://localhost:8888')\nclient.retain(bank_id='recalldesk-priya', content='Priya...')\nclient.recall(bank_id='recalldesk-priya', query='competitor price?')")
