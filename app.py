@@ -14,12 +14,9 @@ st.caption("An AI agent that learns using Hindsight Memory")
 
 st.sidebar.header("Hindsight Connection")
 
-api_key = st.sidebar.text_input(
-    "Hindsight API Key",
-    type="password"
-)
+api_key = st.secrets.get("HINDSIGHT_API_KEY", "")
 
-if st.sidebar.button("Connect to Hindsight"):
+if True:
     if not api_key:
         st.sidebar.error("Enter your API key")
     else:
