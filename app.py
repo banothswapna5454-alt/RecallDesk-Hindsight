@@ -144,3 +144,23 @@ st.subheader("Price Comparison for Priya")
 price = pd.DataFrame({"Seller":["Our Old Price","XYZ Corp","Our New Offer"],"Price":[12000,10500,10200]})
 st.bar_chart(price, x="Seller", y="Price")
 st.success("5th Call: Hi Priya, XYZ gave 10500, I offer 10200 with 7-day delivery.")
+st.divider()
+st.header("AI Chat Bot - Ask RecallDesk")
+if "chat" not in st.session_state:
+    st.session_state.chat = []
+for role, text in st.session_state.chat:
+    st.chat_message(role).write(text)
+q = st.chat_input("Ask about Priya... example: What is competitor price?")
+if q:
+    st.session_state.chat.append(("user", q))
+    low = q.lower()
+    if "price" in low or "competitor" in low or "xyz" in low:
+        ans = "I remember Priya Sharma: XYZ Corp gave 10500, our old price 12000, I suggest offer 10200."
+    elif "delivery" in low:
+        ans = "I remember: Priya wants delivery in 7 days for Sharma Textiles."
+    elif "priya" in low or "who" in low:
+        ans = "Priya Sharma is decision maker. She said price too high on earlier calls."
+    else:
+        ans = "I remember Priya's price objection, XYZ Corp competitor, and 7-day delivery need. Ask me about price or delivery."
+    st.session_state.chat.append(("assistant", ans))
+    st.rerun()
